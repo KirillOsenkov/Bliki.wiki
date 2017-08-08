@@ -3,7 +3,7 @@ Build systems should be tripartite: immutable source directory, intermediate bui
 
 Source directory is read-only, output directory is write-only and every file is write-once. Deleting the intermediate and output directories should be roughly equivalent to `git clean`.
 
-Builds should pull down their own dependencies as much as possible and isolate in a `packages` folder.
+Builds should pull down their own dependencies as much as possible and isolate in a `packages` folder. Dependencies should be locked and not floating (so that builds are reproducible).
 
 # Double-writes
 When a destination file is copied to from more than one source or is being written more than once, it's a double-write. It's a harmful condition that introduces non-determinism and race conditions into builds, resulting in unpredictable build results.
