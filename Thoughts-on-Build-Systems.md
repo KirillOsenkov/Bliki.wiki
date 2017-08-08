@@ -20,3 +20,13 @@ If you've already built this project, building it again should be a no-op and ve
 
 ## Independence of environment/Reproducibility
 The famous "builds on my machine". The most common problem plaguing projects is it doesn't build after enlisting. Such builds rely on implicit/unspecified machine state, such as machine-wide installed SDKs, global environment variables, hardcoded paths, assumptions about file system layout, etc. etc. Ideally every repo should be able to support `git clone` followed by `build`, resulting in 0 errors 0 warnings on any machine. It's OK to require prerequisites, but they need to be explicitly specified, ideally in a machine-readable configuration script. The build should bring as much as possible with it, all dependencies, SDKs, tools, compilers, etc. to demand as little as possible from the build machine. The build shouldn't assume anything but the very necessary minimum about the environment.
+
+## Purity (Side-effects free build logic)
+Build logic should be side-effects free ("pure"), so that given inputs result in the desired outputs, and all outputs are specified explicitly. This way large builds may support a cache system where results for given inputs are cached, so that when the same inputs are requested to be built in the future, the results are simply retrieved from the cache instead of recomputing them again from scratch. Global or distributed content-addressable stores are important to implement efficient build caching.
+
+Purity and reproducibility (correctness) allow for distributed builds, where parts of the build are parallelized and potentially executed on different machines. This together with caching may result in dramatic speed and scale improvements for large builds where a single machine (no matter how powerful) can be a limiting factor.
+
+## Correctness
+Inputs and outputs should be fully specified (or at least specified as much as possible) and any other disk access that was not declared should be a correctness violation. This is important to catch unintended side-effects, mutation of state, corruption of inputs, corruption of outputs, unintended sharing/collisions in intermediates, etc. Inputs and outputs should form a dependency DAG that is verifiable, deterministic (modulo ordering of independent operations in parallel builds) and side-effects free.
+
+It goes without saying that corrupting or mutating global machine state should be strictly disallowed. Depending on global machine state should be minimized.
