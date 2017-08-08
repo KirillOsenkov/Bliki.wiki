@@ -12,3 +12,12 @@ Build systems consist of two parts: declarative ("What" to build) and imperative
 # Traits of builds and Problems
 ## Determinism
 Deterministic builds are of paramount importance. The same inputs should reliably produce the same outputs in any build environment. From a given source control revision it should be possible to enlist, build and obtain the exact byte-for-byte identical outputs any time. This eliminates the "we lost the symbols"/"we lost the binaries for this release" problem.
+
+Determinism is also important for verifiability - given this set of binaries, was it really built from these exact sources? Can we trust this release or was this binary tampered with? See e.g. https://twitter.com/reprobuilds
+
+## Incrementality/Idempotence
+If you've already built this project, building it again should be a no-op and very fast. Overbuilding (unnecessary build operations that could be avoided if the build was precise) is draining productivity and wasting precious time and resources. It is one of the main sources of friction that slows down software development. Builds should be highly tuned and optimized to only rebuild what really needs to be rebuild on changes to minimize work across builds.
+
+## 
+Independence of environment/Reproducibility
+The famous "builds on my machine". The most common problem plaguing projects is it doesn't build after enlisting. Such builds rely on implicit/unspecified machine state, such as machine-wide installed SDKs, global environment variables, hardcoded paths, assumptions about file system layout, etc. etc. Ideally every repo should be able to support `git clone` followed by `build`, resulting in 0 errors 0 warnings on any machine. It's OK to require prerequisites, but they need to be explicitly specified, ideally in a machine-readable configuration script. The build should bring as much as possible with it, all dependencies, SDKs, tools, compilers, etc. to demand as little as possible from the build machine. The build shouldn't assume anything but the very necessary minimum about the environment.
