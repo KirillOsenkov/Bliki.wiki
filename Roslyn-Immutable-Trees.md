@@ -8,7 +8,6 @@ More links:
  * https://stackoverflow.com/questions/10417169/are-roslyn-syntaxnodes-reused
  * https://robinsedlaczek.com/2015/04/29/inside-the-net-compiler-platform-performance-considerations-during-syntax-analysis-speakroslyn/
 
-```
 =====================================================
 Hi everyone! 
 
@@ -28,7 +27,8 @@ Thread #541953 | Message #1233138 | 2014-04-11
 
 I'm not familiar with everything done in Roslyn, but at the basic level the two big parallelizations (in the c# compiler) are that files' individual Syntax trees are generated in parallel and type compilation (field, initializers, and Methods) is done with each type in parallel. While I can't find it, I believe that binding of Type and Method Signatures occurs synchronously between these two operations. Binding of fields and method bodies is done lazily during type compilation(in parallel). Once the language compiler is done and you have a complete in memory representation of the IL data, putting the output file together and writing it is done synchronously. 
 Thread #541953 | Message #1233163 | 2014-04-11
-== Concurrency:
+
+#Concurrency:
 
 Most (all?) of the Roslyn compiler's APIs are thread-safe. Thread-safe is used here in a sense that multiple threads may access same or different API entry points at the same time concurrently and get sound and consistent results.
 That was motivated by the desire to support free-threaded clients. It is not uncommon for IDEs to only do minimal work on UI thread to keep it responsive and do most of the heavy lifting in worker threads/tasks. We did not want to have any strict requirements about order in which APIs can be accessed, sequentially or concurrently. Note that this does not necessarily make things faster, just more convenient to use.
@@ -53,6 +53,9 @@ Command line drivers like rcsc expose that as /parallel flag
 
 One interesting case when one might want to disable concurrency is when debugging a problem related to binding.
 Thread #541953 | Message #1233374 | 2014-04-11
+
+================
+
 diagnostics and annotations - yes they are stored in side tables to make green nodes smaller. And yes, that helps performance. 
 
 Note that normally far from every syntax node has syntax errors, so a field on the green node would be virtually always unused. Considering the number of syntax nodes and the rate at which they are created by the parser, extra fields are a noticeable expense. In addition, larger nodes would make overall syntax model larger and less likely to fit in CPU caches when used. As a result storing this rarely occurring data in side tables is a profitable trade-off. It does make it more expensive to deal with diagnostics when errors do happen, but the vastly more common nodes with no diagnostics are cheaper. 
@@ -80,18 +83,23 @@ I do not think I can explain that any better.
 
 There are some additional implementation details that could be interesting from the angle of performance.
 
-=== Deduplication of green nonterminals
+#Deduplication of green nonterminals
 
 As you may notice from descriptions and from the actual implementation, green nodes are immutable and self-contained. In particular, green node does not know its position in text and does not know its parent. As a result the same green node for "2 - 2 " can represent any occurrence of "2 - 2 ", - as long as it is parses into identically shaped green sub-tree, why not just use the same sub-tree?
 That is achieved in green node factories - before creating a green node for "2 - 2 " the factory will check if it has already seen a binary expression with same children "2 ", "- ", "2 " and if answer is yes, the it will just return a cached node. One can see it as a kind of memorization. 
 
 Example:
+
+```
 When "2 * 2 - 2 * 2 " is parsed, the parser builds a tree like this:
             2 * 2 - 2 * 2
            /      |       \
      2 * 2        -       2 * 2
    /   |   \             /  |   \
   2    *    2           2   *    2
+```
+
+```
 However, because of deduplication the actual green tree may look like
             2 * 2 - 2 * 2
               /   |   \
@@ -104,6 +112,8 @@ However, because of deduplication the actual green tree may look like
                \     /
                 \   /
                   2
+```
+
 Since identity of green nodes is irrelevant, the second tree is indistinguishable from the first, but at the same time is much more compact. - 5 nodes instead of 10.
 
 Note the "may" in the "may look like". That is because deduplication is not a guaranteed feature. To guarantee deduplication we would need to cache all already seen nodes. That would make deduplicating caches unnecessarily big. Instead, the caches have fixed size with new entries preempting older ones. As a result deduplication is not perfect, but because of locality of syntax patterns in the code it still works pretty well. 
@@ -111,7 +121,8 @@ Note the "may" in the "may look like". That is because deduplication is not a gu
 Another trade-off here is that we do not deduplicate nonterminals with more than 3 children. The more children you need to consider, the more expensive it gets to compare nodes and the more likely that something will not match. All that leads to diminishing returns in term of cache hits when larger nodes are considered.
 Since most common syntax nodes (simple names, binary expressions, member accesses, typical argument lists...) have 3 children or less, handling just nodes with 3 or less children seems to provide the best benefit/cost ratio.
 
-=== deduplication of terminals
+#deduplication of terminals
+
 Typical, human readable, syntax trees are very shallow. Even in enormously large code files there seem to be some natural limits on how deep syntax could be nested. Perhaps because of that a very large fraction of nodes in the green tree are tokens - terminal nodes like punctuation, keywords, identifiers, literals. They are also ones with the most repetitions - once you use variable "x" in code you are likely to use it more than once.
 
 That makes it even more important to dedupe tokens. The principle is the same though as with nonterminals. There are fixed sized caches of tokens that are used by token factories or by the scanner directly to avoid creating a new token when one can be used from the cache. The difference is that most tokens do not have any children structure and are basically direct representations of text so matching of tokens typically means matching their textual values.
@@ -121,7 +132,8 @@ L1 is a fast, relatively small, not thread-safe, local cache used exclusively by
 L2 is a slower, larger, thread-safe cache that is shared between L1 caches. When L1 cache experiences a miss, it looks in L2.
 So, if a token for "System" is created while parsing aaa.cs, that same token may be reused when parsing bbb.cs
 
-=== deduplication of strings
+#deduplication of strings
+
 There is clearly a trend here. - Immutable, self-contained objects are reusable and when repetitions are common, it is hard to resist deduping them. 
 
 Strings used in code could be massively redundant. How many times would you find a string "int" or "System" in a typical C# solution?
@@ -143,7 +155,7 @@ Thread #541953 | Message #1242751 | 2014-05-07
 
 =============
 
-=== Laziness of red trees: 
+#Laziness of red trees: 
 
 Red nodes are the public façade to the syntax model. Unlike a green node, red node: 
 knows its location span in the tree
@@ -178,7 +190,7 @@ Thread #541953 | Message #1246169 | 2014-05-16
 
 =============
 
-== Weak red subtrees. 
+#Weak red subtrees. 
 
 An interesting thing to note about red nodes is that they have reference identity. Same piece of syntax in a given tree is observably represented by the same unique red node object. Example: If one gets from a leftmost child of some node to the node via parent reference and then descends from the parent into its leftmost child he will get exactly the same node from which he started. This is a very important quality of the red nodes. Equality of nodes is a very cheap reference comparison. 
 The implementation is obvious - parents store references to children that are already created and just return already created ones if these children are need again. A side-effect of such implementation is that it makes the red tree a fully connected graph (can get from any node to any another). From the prospective of GC as long as any node in the tree is reachable, the whole red tree would be retained. Once nodes are created, they would live as long as the whole tree. That is a bit inconvenient. Imagine user scrolling through a code file – colorizer will materialize the nodes for the visible syntax, but after the view moves the nodes become invisible and no longer interesting for most kinds of analysis. 
@@ -196,4 +208,3 @@ Inside the .NET Compiler Platform - Performance Considerations during Syntax Ana
 Thanks a lot!
 
 Robin
-```
