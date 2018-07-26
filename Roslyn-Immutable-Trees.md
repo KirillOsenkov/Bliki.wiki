@@ -123,7 +123,7 @@ Note the "may" in the "may look like". That is because deduplication is not a gu
 Another trade-off here is that we do not deduplicate nonterminals with more than 3 children. The more children you need to consider, the more expensive it gets to compare nodes and the more likely that something will not match. All that leads to diminishing returns in term of cache hits when larger nodes are considered.
 Since most common syntax nodes (simple names, binary expressions, member accesses, typical argument lists...) have 3 children or less, handling just nodes with 3 or less children seems to provide the best benefit/cost ratio.
 
-#deduplication of terminals
+# Deduplication of terminals
 
 Typical, human readable, syntax trees are very shallow. Even in enormously large code files there seem to be some natural limits on how deep syntax could be nested. Perhaps because of that a very large fraction of nodes in the green tree are tokens - terminal nodes like punctuation, keywords, identifiers, literals. They are also ones with the most repetitions - once you use variable "x" in code you are likely to use it more than once.
 
@@ -134,7 +134,7 @@ L1 is a fast, relatively small, not thread-safe, local cache used exclusively by
 L2 is a slower, larger, thread-safe cache that is shared between L1 caches. When L1 cache experiences a miss, it looks in L2.
 So, if a token for "System" is created while parsing aaa.cs, that same token may be reused when parsing bbb.cs
 
-#deduplication of strings
+# Deduplication of strings
 
 There is clearly a trend here. - Immutable, self-contained objects are reusable and when repetitions are common, it is hard to resist deduping them. 
 
@@ -157,7 +157,7 @@ Thread #541953 | Message #1242751 | 2014-05-07
 
 =============
 
-#Laziness of red trees: 
+# Laziness of red trees: 
 
 Red nodes are the public façade to the syntax model. Unlike a green node, red node: 
 knows its location span in the tree
@@ -201,10 +201,14 @@ Note that all the information that we put in the red tree comes from the green n
 
 Obviously, we do not want to make all the children references in the tree weak. Weak references take space themselves, not as fast as regular references and require extra GC housekeeping. It has been observed that many kinds of analysis, including binding, are much more likely to require syntax within same method where analysis is performed while reaching for other method bodies is rare. Based on this, Roslyn red trees refer to method body syntax weakly. - If a particular method body is no longer used, GC can put its red nodes to a better use. Typically at any given time only some methods in a large file would have materialized red trees thus significantly reducing average heap size.
 Thread #541953 | Message #1259866 | 2014-06-25
+
+======================
+
 Hi together!
 
 I wrote down all the knowledge I've collected regarding performance considerations in Roslyn. Maybe someone likes to review it? :) Would be great! 
 
+https://robinsedlaczek.com/2015/04/29/inside-the-net-compiler-platform-performance-considerations-during-syntax-analysis-speakroslyn/
 Inside the .NET Compiler Platform - Performance Considerations during Syntax Analysis (#SpeakRoslyn)
 
 Thanks a lot!
