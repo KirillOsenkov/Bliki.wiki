@@ -8,7 +8,7 @@ https://stackoverflow.com/questions/10417169/are-roslyn-syntaxnodes-reused
 https://robinsedlaczek.com/2015/04/29/inside-the-net-compiler-platform-performance-considerations-during-syntax-analysis-speakroslyn/
 
 =====================================================
-
+```
 Hi everyone! 
 
 From discussions here, it can be clearly seen that the Roslyn team is very mindful of performance. It would be very interesting to learn more about techniques used to optimize Roslyn. 
@@ -195,3 +195,4 @@ Inside the .NET Compiler Platform - Performance Considerations during Syntax Ana
 Thanks a lot!
 
 Robin
+```
