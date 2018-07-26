@@ -2,6 +2,11 @@ The info below is salvaged from the Roslyn CodePlex discussions archive:
 https://archive.codeplex.com/?p=roslyn
 Thread #541953 | Message #1233138 | 2014-04-11
 
+More links:
+https://blogs.msdn.microsoft.com/ericlippert/2012/06/08/persistence-facades-and-roslyns-red-green-trees/
+https://stackoverflow.com/questions/10417169/are-roslyn-syntaxnodes-reused
+https://robinsedlaczek.com/2015/04/29/inside-the-net-compiler-platform-performance-considerations-during-syntax-analysis-speakroslyn/
+
 =====================================================
 
 Hi everyone! 
