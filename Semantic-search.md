@@ -4,7 +4,8 @@
  * https://github.com/KirillOsenkov/SourceBrowser
 
 ## Bazel Code Search
- * https://source.bazel.build/
+ * https://source.bazel.build
 
 ## Source Graph
  * https://sourcegraph.com/start
+ * https://github.com/sourcegraph/sourcegraph
