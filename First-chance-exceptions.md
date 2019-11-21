@@ -10,10 +10,9 @@ Additionally, due to the debugger not having good support for ignoring benign fi
 We can catch a lot of these if we:
 1. Add Mono runtime support for the `AppDomain.CurrentDomain.FirstChanceException` event
 2. Add a global first-chance exception handler to VSMac
-3. Have a list of allowed/benign first-chance exceptions that we should ignore (`OperationCanceledException` etc)
+3. Have a list of allowed/benign first-chance exceptions that we should ignore (`OperationCanceledException` etc). Have an extension point that allows an extension to add a custom exception to the allowed/ignored list.
 4. Send telemetry about all other first-chance exceptions including the prettified call stack (perhaps use https://github.com/benaadams/Ben.Demystifier)
 5. Bucketize all first-chance exceptions on the backend by call stack etc. Add exceptions to allowed list for benign ones that we want to ignore. 
-6. Have an extension point that allows an extension to add a custom exception to the allowed/ignored list.
-7. Add better debugger support for ignoring classes of first-chance exceptions, based on exception type, message or location (module+function+IL offset)
+6. Add better debugger support for ignoring classes of first-chance exceptions, based on exception type, message or location (module+function+IL offset)
 
 This would give us great new insights about the hidden defects that we are currently unaware of and only observe after a long investigation into bugs reported by customers.
