@@ -1,4 +1,4 @@
-There is a relatively little known partner attribute to `InternalsVisibleToAttribute` called `IgnoreAccessChecksToAttribute`. Where IVT allows the library author to grant internal access to a specified set of callers, ICAT allows the library consumer to bypass accessibility checks on specific APIs without needing cooperation from the library author. This attribute is already fully supported by the runtime and used in a number of code generation scenarios. However there is no language support for this. 
+There is a relatively little known partner attribute to `InternalsVisibleToAttribute` called `IgnoreAccessChecksToAttribute`. Where IVT allows the library author to grant internal access to a specified set of consumers, IACT allows _all_ consumers to bypass accessibility checks on specific APIs without needing cooperation from the library author. This attribute is already fully supported by the runtime, however there is no language support for this.
 
 ## Historical background
 
@@ -16,7 +16,7 @@ The LDM decision was to not support this in the language. Recently this came up 
  * https://twitter.com/KirillOsenkov/status/1049723201008201729
  * https://www.strathweb.com/2018/10/no-internalvisibleto-no-problem-bypassing-c-visibility-rules-with-roslyn/
 
-## Arguments for it:
+## Arguments for IACT:
  * The CLR supports it and C# traditionally wants to be true to the runtime. Case in point: static interface members were allowed because the CLR supports it. Same as private protected etc.
  * There needs to be a mechanism of declaring "currently usable but unstable API surface", to completent the public "stable API surface". We want to unlock the value to consumers before stabilizing the API and give them a preview to solicit feedback before the API stabilizes. Public API is not good for previews and feedback as it by definition stabilizes before it can be consumed.
  * InternalsVisibleTo already exists. All arguments against IACT can also be applied against IVT itself. Still, IVT exists and is used liberally. There's no evidence that discouraging internal API consumption is effective.
@@ -25,7 +25,7 @@ The LDM decision was to not support this in the language. Recently this came up 
  * The duality is broken. IVT and IACT are dual to each other and the CLR supports both. However C# only exposes one of them.
  * IACT is a waiver, akin to consumers signing a contract: I acknowledge that I'm consuming internal APIs and willing to be broken and deal with the consequences. I prefer that to using workarounds such as Reflection etc. and then still being broken anyway.
 
-## Arguments against it:
+## Arguments against IACT:
  * It should be difficult to consume internal APIs. Consumers should be incentivized to work with library authors to only consume public APIs.
    - Counterpoint: there's no evidence it works, as IVT was supposed to be used judiciously.
  * We don't want to investigate breakages resulting from changing internal APIs and breaking consumers we didn't know about
