@@ -17,8 +17,11 @@ The LDM decision was to not support this in the language. Recently this came up 
  * https://www.strathweb.com/2018/10/no-internalvisibleto-no-problem-bypassing-c-visibility-rules-with-roslyn/
 
 ## Arguments for it:
- * The CLR supports it and C# traditionally wants to be true to the runtime. Case in point: static interface members were allowed because the CLR supports it.
- * InternalsVisibleTo already exists. All arguments against IACT can also be applied against IVT itself. Still, IVT exists.
+ * The CLR supports it and C# traditionally wants to be true to the runtime. Case in point: static interface members were allowed because the CLR supports it. Same as private protected etc.
+ * InternalsVisibleTo already exists. All arguments against IACT can also be applied against IVT itself. Still, IVT exists and is used liberally. There's no evidence that discouraging internal API consumption is effective.
+ * Huge amount of pain and friction in the ecosystem due to useful APIs being locked. Most often there is no other way and people resort to workarounds (see below).
+ * IVT is unfair - it prefers blessed consumers, acknowledging that the public API surface is inadequate, but only exposing the valuable internals to a select few. Everyone else has to resort to workarounds. Example: Roslyn editor layer IVT into Visual Studio. Third-party hosts of Roslyn are not privileged.
+ * The duality is broken. IVT and IACT are dual to each other and the CLR supports both. However C# only exposes one of them.
 
 ## Arguments against it:
  * It should be difficult to consume internal APIs. Consumers should be incentivized to work with library authors to only consume public APIs.
