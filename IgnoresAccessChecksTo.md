@@ -35,9 +35,16 @@ The LDM decision was to not support this in the language. Recently this came up 
 
 ## Workarounds:
  * adding IVT to libraries source
+   - requires authors permission and turnaround time to ship and consume the change
  * forking the libraries and adding IVT in the fork
- * using reflection (doesn't work to implement inaccessible interfaces, for example)
+   - various issues with not shipping the original library (signing, assembly conflicts, keeping the fork up-to-date, security servicing etc)
+ * using reflection
+   - doesn't work to implement inaccessible interfaces, for example
+   - no compile time verification
+   - very cumbersome, slow and error prone
  * custom build of the Roslyn compiler that supports IACT (see https://github.com/aelij/IgnoresAccessChecksToGenerator)
+   - difficulting with shipping a custom toolset, keeping up with upstream, etc.
  * IL rewriting of reference assemblies, "make everything public" (see https://github.com/0xd4d/dnSpy/tree/master/Build/MakeEverythingPublic)
+   - builds are slower and more fragile, IL rewriting can go wrong
 
-All the workaround above are heavily used already.
+All the workaround above are heavily used already despite the associated disadvantages and friction.
