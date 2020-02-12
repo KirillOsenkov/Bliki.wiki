@@ -16,6 +16,9 @@ The LDM decision was to not support this in the language. Recently this came up 
  * https://twitter.com/KirillOsenkov/status/1049723201008201729
  * https://www.strathweb.com/2018/10/no-internalvisibleto-no-problem-bypassing-c-visibility-rules-with-roslyn/
 
+## Goal: 
+Reduce the friction and pain for consumers of libraries and make them more efficient when using C# and our ecosystem.
+
 ## Arguments for IACT:
  * The CLR supports it and C# traditionally wants to be true to the runtime. Case in point: static interface members were allowed because the CLR supports it. Same as private protected etc.
  * There needs to be a mechanism of declaring "currently usable but unstable API surface", to completent the public "stable API surface". We want to unlock the value to consumers before stabilizing the API and give them a preview to solicit feedback before the API stabilizes. Public API is not good for previews and feedback as it by definition stabilizes before it can be consumed.
