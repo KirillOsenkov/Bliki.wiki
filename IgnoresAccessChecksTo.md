@@ -13,3 +13,7 @@ The LDM decision was to not support this in the language. Recently this came up 
 
  * https://twitter.com/KirillOsenkov/status/1049723201008201729
  * https://www.strathweb.com/2018/10/no-internalvisibleto-no-problem-bypassing-c-visibility-rules-with-roslyn/
+
+Arguments for it:
+ * The CLR supports it and C# traditionally wants to be true to the runtime. Case in point: static interface members were allowed because the CLR supports it.
+ * InternalsVisibleTo already exists. All arguments against IACT can also be applied against IVT itself. Still, IVT exists.
