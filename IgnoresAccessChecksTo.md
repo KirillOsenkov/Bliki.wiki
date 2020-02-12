@@ -22,6 +22,7 @@ The LDM decision was to not support this in the language. Recently this came up 
  * Huge amount of pain and friction in the ecosystem due to useful APIs being locked. Most often there is no other way and people resort to workarounds (see below).
  * IVT is unfair - it prefers blessed consumers, acknowledging that the public API surface is inadequate, but only exposing the valuable internals to a select few. Everyone else has to resort to workarounds. Example: Roslyn editor layer IVT into Visual Studio. Third-party hosts of Roslyn are not privileged.
  * The duality is broken. IVT and IACT are dual to each other and the CLR supports both. However C# only exposes one of them.
+ * IACT is a waiver, akin to consumers signing a contract: I acknowledge that I'm consuming internal APIs and willing to be broken and deal with the consequences. I prefer that to using workarounds such as Reflection etc. and then still being broken anyway.
 
 ## Arguments against it:
  * It should be difficult to consume internal APIs. Consumers should be incentivized to work with library authors to only consume public APIs.
