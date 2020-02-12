@@ -1,5 +1,7 @@
 There is a relatively little known partner attribute to `InternalsVisibleToAttribute` called `IgnoreAccessChecksToAttribute`. Where IVT allows the library author to grant internal access to a specified set of callers, ICAT allows the library consumer to bypass accessibility checks on specific APIs without needing cooperation from the library author. This attribute is already fully supported by the runtime and used in a number of code generation scenarios. However there is no language support for this. 
- 
+
+## Historical background
+
 There was a request last year from the community, and internal teams, to formally support this in the compiler itself. This came in the form of a PR and LDM meeting:
  
  * https://github.com/dotnet/csharplang/blob/master/meetings/2017/LDM-2017-11-06.md#roslyn-20870
