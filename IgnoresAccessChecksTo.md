@@ -18,6 +18,7 @@ The LDM decision was to not support this in the language. Recently this came up 
 
 ## Arguments for it:
  * The CLR supports it and C# traditionally wants to be true to the runtime. Case in point: static interface members were allowed because the CLR supports it. Same as private protected etc.
+ * There needs to be a mechanism of declaring "currently usable but unstable API surface", to completent the public "stable API surface". We want to unlock the value to consumers before stabilizing the API and give them a preview to solicit feedback before the API stabilizes. Public API is not good for previews and feedback as it by definition stabilizes before it can be consumed.
  * InternalsVisibleTo already exists. All arguments against IACT can also be applied against IVT itself. Still, IVT exists and is used liberally. There's no evidence that discouraging internal API consumption is effective.
  * Huge amount of pain and friction in the ecosystem due to useful APIs being locked. Most often there is no other way and people resort to workarounds (see below).
  * IVT is unfair - it prefers blessed consumers, acknowledging that the public API surface is inadequate, but only exposing the valuable internals to a select few. Everyone else has to resort to workarounds. Example: Roslyn editor layer IVT into Visual Studio. Third-party hosts of Roslyn are not privileged.
@@ -26,7 +27,9 @@ The LDM decision was to not support this in the language. Recently this came up 
 
 ## Arguments against it:
  * It should be difficult to consume internal APIs. Consumers should be incentivized to work with library authors to only consume public APIs.
+   - Counterpoint: there's no evidence it works, as IVT was supposed to be used judiciously.
  * We don't want to investigate breakages resulting from changing internal APIs and breaking consumers we didn't know about
+   - Counterpoint: we already do, we are already breaking consumers who use workarounds such as Reflection etc.
  * Should anyone be able to see anyone else's internal APIs without their permission?
    - Counterpoint: it's already the case, see workarounds.
 
