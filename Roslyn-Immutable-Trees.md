@@ -77,7 +77,7 @@ Thread #541953 | Message #1233469 | 2014-04-12
 =============
 
 While we are on the topic of green trees, the general mechanics of red/green trees can be found here:
-http://blogs.msdn.com/b/ericlippert/archive/2012/06/08/persistence-facades-and-roslyn-s-red-green-trees.aspx
+https://blogs.msdn.microsoft.com/ericlippert/2012/06/08/persistence-facades-and-roslyns-red-green-trees/
 and here:
 http://stackoverflow.com/questions/10417169/are-roslyn-syntaxnodes-reused
 
