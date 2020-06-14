@@ -10,4 +10,4 @@ Examples of Definitions/Implementations split:
 
  3. CPS - Microsoft.VisualStudio.ProjectSystem.Implementation.dll is the implementation details, Microsoft.VisualStudio.ProjectSystem.dll is more of a contracts assembly, however the separation is not as strict here.
 
-
+Notably, Roslyn doesn't use the Def/Impl split, but I can't remember the reasons.
