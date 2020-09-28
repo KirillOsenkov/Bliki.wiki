@@ -28,6 +28,13 @@ The LDM decision was to not support this in the language. Recently this came up 
 ## Goal:
 Reduce the friction and pain for consumers of libraries and make them more efficient when using C# and our ecosystem, while ensuring that there are guardrails to prevent this feature from causing harm.
 
+## Customer painpoints:
+
+https://twitter.com/PammerSiegfried/status/1310119637351313408
+> internal and sealed are the reason why ILSpy cannot use Roslyn. All the "meat" is internal... Would love to use the Binder, but nope - have to roll our own... Well... at least we can read the source code.
+
+
+
 ## Arguments for IACT:
  * The CLR supports it and C# traditionally wants to be true to the runtime. Case in point: static interface members were allowed because the CLR supports it. Same as private protected etc.
  * There needs to be a mechanism of declaring "currently usable but unstable API surface", to completent the public "stable API surface". We want to unlock the value to consumers before stabilizing the API and give them a preview to solicit feedback before the API stabilizes. Public API is not good for previews and feedback as it by definition stabilizes before it can be consumed.
@@ -38,12 +45,18 @@ Reduce the friction and pain for consumers of libraries and make them more effic
  * IACT is a waiver, akin to consumers signing a contract: I acknowledge that I'm consuming internal APIs and willing to be broken and deal with the consequences. I prefer that to using workarounds such as Reflection etc. and then still being broken anyway.
 
 ## Arguments against IACT:
+ * With IACT available, library authors are not incentivized to design and expose adequate public API
  * It should be difficult to consume internal APIs. Consumers should be incentivized to work with library authors to only consume public APIs.
    - Counterpoint: there's no evidence it works, as IVT was supposed to be used judiciously.
  * We don't want to investigate breakages resulting from changing internal APIs and breaking consumers we didn't know about
    - Counterpoint: we already do, we are already breaking consumers who use workarounds such as Reflection etc.
  * Should anyone be able to see anyone else's internal APIs without their permission?
    - Counterpoint: it's already the case, see workarounds.
+ * Just because users are doing bad things today doesn't mean we should make it the bad thing a first class feature with zero guard rails around it. Take that argument one step further and we should just let users avoid type checks in C#, after all u can do that in unsafe
+ * Would also need this for F#, VB
+
+## Implementation:
+ * requires a new command line option to load reference assemblies with internals
 
 ## Workarounds:
  * adding IVT to libraries source
@@ -60,3 +73,7 @@ Reduce the friction and pain for consumers of libraries and make them more effic
    - builds are slower and more fragile, IL rewriting can go wrong
 
 All the workaround above are heavily used already despite the associated disadvantages and friction.
+
+## Guardrails:
+ * A tool that generates a report of all internal APIs used
+ * A message or a warning about every internal API usage without IVT
