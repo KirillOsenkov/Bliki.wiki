@@ -46,7 +46,7 @@ Reduce the friction and pain for consumers of libraries and make them more effic
    - no compile time verification
    - very cumbersome, slow and error prone
  * custom build of the Roslyn compiler that supports IACT (see https://github.com/aelij/IgnoresAccessChecksToGenerator)
-   - difficulting with shipping a custom toolset, keeping up with upstream, etc.
+   - difficulty with shipping a custom toolset, keeping up with upstream, etc.
  * IL rewriting of reference assemblies, "make everything public" (see https://github.com/0xd4d/dnSpy/tree/master/Build/MakeEverythingPublic)
    - builds are slower and more fragile, IL rewriting can go wrong
 
