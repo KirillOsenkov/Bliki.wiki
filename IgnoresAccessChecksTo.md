@@ -53,6 +53,11 @@ Most anecdotal evidence is around the internal APIs of Roslyn itself.
  * Should anyone be able to see anyone else's internal APIs without their permission?
    - Counterpoint: it's already the case, see workarounds.
  * Just because users are doing bad things today doesn't mean we should make it the bad thing a first class feature with zero guard rails around it. Take that argument one step further and we should just let users avoid type checks in C#, after all u can do that in unsafe
+ * The customers at the other end have essentially the following concerns: 
+   1. How can I disable this in my code base? 
+   2. How can I understand my current debt? 
+   3. How can I assign engineer X to make yes / no decisions here?
+   4. How can I understand the debt / risk of libraries I depend on?
  * Would also need this for F#, VB
 
 ## Implementation:
@@ -77,3 +82,4 @@ All the workaround above are heavily used already despite the associated disadva
 ## Guardrails:
  * A tool that generates a report of all internal APIs used
  * A message or a warning about every internal API usage without IVT
+ * I also think some of the "knobs" actually turn into rather nice "promos" from teams. The ability to audit is little different than declaring the API surface area u depend on. Imagine if http://ASP.NET sent out a "internal experiment API" decl file on release?
