@@ -1,8 +1,16 @@
-There is a relatively little known partner attribute to `InternalsVisibleToAttribute` called `IgnoreAccessChecksToAttribute`. Where IVT allows the library author to grant internal access to a specified set of consumers, IACT allows _all_ consumers to bypass accessibility checks on specific APIs without needing cooperation from the library author. This attribute is already fully supported by the runtime, however there is no language support for this.
+There is a relatively little known partner attribute to `InternalsVisibleToAttribute` called `IgnoreAccessChecksToAttribute`. While IVT allows the library author to grant internal access to a specified set of consumers, IACT allows a consumer to bypass accessibility checks on internal APIs without needing an IVT entry. This attribute is already fully supported by the runtime, however there is no language support for this.
+
+Here's a good overview:
+https://www.strathweb.com/2018/10/no-internalvisibleto-no-problem-bypassing-c-visibility-rules-with-roslyn/
+
+Sample usage:
+```csharp
+[assembly: IgnoresAccessChecksTo("Calculator")]
+```
 
 ## Historical background
 
-There was a request last year from the community, and internal teams, to formally support this in the compiler itself. This came in the form of a PR and LDM meeting:
+There was a request in 2017 from the community, and internal teams, to formally support this in the C# compiler itself. This came in the form of a PR and LDM meeting:
  
  * https://github.com/dotnet/csharplang/blob/master/meetings/2017/LDM-2017-11-06.md#roslyn-20870
  * https://github.com/dotnet/roslyn/pull/20870
@@ -11,13 +19,14 @@ Community has already written some tooling:
  * https://github.com/aelij/IgnoresAccessChecksToGenerator
  * https://github.com/0xd4d/dnSpy/tree/master/Build/MakeEverythingPublic
  
-The LDM decision was to not support this in the language. Recently this came up again in the community via a blog post and twitter discussion:
+The LDM decision was to not support this in the language. Recently this came up again via a blog post and twitter discussion:
 
  * https://twitter.com/KirillOsenkov/status/1049723201008201729
  * https://www.strathweb.com/2018/10/no-internalvisibleto-no-problem-bypassing-c-visibility-rules-with-roslyn/
+ * https://twitter.com/praeclarum/status/1309871513412149248
 
-## Goal: 
-Reduce the friction and pain for consumers of libraries and make them more efficient when using C# and our ecosystem.
+## Goal:
+Reduce the friction and pain for consumers of libraries and make them more efficient when using C# and our ecosystem, while ensuring that there are guardrails to prevent this feature from causing harm.
 
 ## Arguments for IACT:
  * The CLR supports it and C# traditionally wants to be true to the runtime. Case in point: static interface members were allowed because the CLR supports it. Same as private protected etc.
