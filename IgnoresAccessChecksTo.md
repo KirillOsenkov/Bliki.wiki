@@ -60,8 +60,15 @@ Most anecdotal evidence is around the internal APIs of Roslyn itself.
    4. How can I understand the debt / risk of libraries I depend on?
  * Would also need this for F#, VB
 
+## Design considerations
+
+If the idea is user says "grant IACT to type X" and compiler magically allows access to all members then really you're granting IACT X, Y, Z, etc ... every type reachable in the members of X or it's base types. At that point why not just allow access to everything?
+
+What happens if you allow access checks to a sub-type but not the base type? Or a method but not all the param types? Basically inconsistent accessibility which isn't incorrectly constructed metadata
+
 ## Implementation:
  * requires a new command line option to load reference assemblies with internals
+ * difference between what the user is allowed to access in their program (designed feature) and what the compiler imports (implementation detail)
 
 ## Workarounds:
  * adding IVT to libraries source
