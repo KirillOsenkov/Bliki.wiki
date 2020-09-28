@@ -26,14 +26,14 @@ The LDM decision was to not support this in the language. Recently this came up 
  * https://twitter.com/praeclarum/status/1309871513412149248
 
 ## Goal:
-Reduce the friction and pain for consumers of libraries and make them more efficient when using C# and our ecosystem, while ensuring that there are guardrails to prevent this feature from causing harm.
+Reduce the friction and pain for consumers of libraries and make them more efficient when using C# and our ecosystem, while ensuring that there are guardrails to prevent this feature from causing harm. It needs to be auditable.
 
 ## Customer painpoints:
 
 https://twitter.com/PammerSiegfried/status/1310119637351313408
 > internal and sealed are the reason why ILSpy cannot use Roslyn. All the "meat" is internal... Would love to use the Binder, but nope - have to roll our own... Well... at least we can read the source code.
 
-
+Most anecdotal evidence is around the internal APIs of Roslyn itself.
 
 ## Arguments for IACT:
  * The CLR supports it and C# traditionally wants to be true to the runtime. Case in point: static interface members were allowed because the CLR supports it. Same as private protected etc.
