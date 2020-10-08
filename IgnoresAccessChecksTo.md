@@ -45,7 +45,8 @@ Most anecdotal evidence is around the internal APIs of Roslyn itself.
  * IACT is a waiver, akin to consumers signing a contract: I acknowledge that I'm consuming internal APIs and willing to be broken and deal with the consequences. I prefer that to using workarounds such as Reflection etc. and then still being broken anyway.
 
 ## Arguments against IACT:
- * With IACT available, library authors are not incentivized to design and expose adequate public API
+ * With IACT available, library authors are not incentivized to design and expose adequate public API.
+ * Implication that contacting the API owner has a positive effect. The evidence seems to be to the contrary. For example: Roslyn. We get loads of requests to make APIs public and we act on very, very few of them. Pretty much only when we have no other choice. This is equally true for internal and external customers. The only difference is that if internal customers escalate enough we eventually add them to the sacred IVT list.
  * It should be difficult to consume internal APIs. Consumers should be incentivized to work with library authors to only consume public APIs.
    - Counterpoint: there's no evidence it works, as IVT was supposed to be used judiciously.
  * We don't want to investigate breakages resulting from changing internal APIs and breaking consumers we didn't know about
