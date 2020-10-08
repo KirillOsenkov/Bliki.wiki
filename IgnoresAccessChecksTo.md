@@ -76,7 +76,14 @@ Most anecdotal evidence is around the internal APIs of Roslyn itself.
 
 If the idea is user says "grant IACT to type X" and compiler magically allows access to all members then really you're granting IACT X, Y, Z, etc ... every type reachable in the members of X or it's base types. At that point why not just allow access to everything?
 
-What happens if you allow access checks to a sub-type but not the base type? Or a method but not all the param types? Basically inconsistent accessibility which isn't incorrectly constructed metadata
+What happens if you allow access checks to a sub-type but not the base type? Or a method but not all the param types? Basically inconsistent accessibility which isn't incorrectly constructed metadata.
+
+Explicit opt-in be transitive. That is it is good that you have to throw some switch like /usingInternals on the command line, but I want that to be true not only if you directly use internals, but if you use an assembly that did this.
+ 
+ * Thus assembly A has an IgnoresAccessChecksToAttribute in it. Thus when it is compiled it needs to use /usingInternals command line switch 
+ * If assembly B uses assembly A, because assembly A used  IgnoresAccessChecksToAttribute, assembly B also has to ‘mark’ that it understand that it could be broken by future updates. My recommendation is that we require assembly B to also have a IgnoresAccessChecksToAttribute attribute with an empty target.   
+ 
+This ensures that the complete transitive closure of A has ‘opted in’ and understands that they could be broken.   I think this transitive nature is important part of insuring that ‘internal’ does not degenerate to ‘public’.
 
 ## Implementation:
  * requires a new command line option to load reference assemblies with internals
