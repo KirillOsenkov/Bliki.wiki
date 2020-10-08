@@ -120,6 +120,20 @@ Right now, the barrier to use is “add reference to 3rd party NuGet package”,
  
 This proposal is basically about lowering barrier to use, but not make it too close to zero. Allowing this only under a special switch (similar to /unsafe) sounds good to me. Maybe the switch should not have UI, so that you actually need to edit .csproj file to get to this.
 
+## Current proposal:
+
+1. The attribute names stays the same (“IgnoreAccessChecksToAttribute”)
+ - Because Jan is right that “scary” names tend not to stick, and
+ - It is not worth it to remap an attribute name for this
+2. But the attribute does not come predeclared in the Fx or by the compiler, the user has to know to declare it
+ - Because there needs to be some impedance, it can’t just feel like “business as usual”
+3. The tooling around this should err on the side of
+ - Pri 1: Easiest to implement – we don’t want to do a whole lot of work for people using this feature
+ - Pri 2: Hardest to discover – all else equal we would refrain from showing these members in completion etc.
+4. The presence of this feature should not affect other aspects of language design or implementation
+ - For instance it’s fine if the semantics of a feature relies on the assumption that internals are only accessed from the same compilation
+ - The risks here should be borne by the IACT user, not everyone else
+
 ## Links:
 
 https://github.com/dotnet/roslyn/blob/master/src/Workspaces/Core/Portable/Microsoft.CodeAnalysis.Workspaces.csproj#L229-L312
