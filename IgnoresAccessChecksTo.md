@@ -85,6 +85,8 @@ Explicit opt-in be transitive. That is it is good that you have to throw some sw
  
 This ensures that the complete transitive closure of A has ‘opted in’ and understands that they could be broken.   I think this transitive nature is important part of insuring that ‘internal’ does not degenerate to ‘public’.
 
+I expect that they would be more likely on “this package requires this exact version of the other package” plan. These kind of hard blocks tend to produce ecosystem of workarounds that makes everybody’s life more difficult at the end. In this case, folks would use reference assemblies to circumvent the transitive closure check; or they would hide the offending code in assembly that they load as stream in memory. I think these blocks should be warnings that can be suppressed.
+
 ## Implementation:
  * requires a new command line option to load reference assemblies with internals
  * difference between what the user is allowed to access in their program (designed feature) and what the compiler imports (implementation detail)
