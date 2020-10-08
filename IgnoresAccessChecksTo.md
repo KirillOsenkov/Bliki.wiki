@@ -70,6 +70,8 @@ Most anecdotal evidence is around the internal APIs of Roslyn itself.
 
  * Would also need this for F#, VB
 
+ * Ref assemblies don't contain internals
+
  * New compat burden: as a popular library author uses IACT to see Microsoft internal APIs. Microsoft breaks things, library is broken, users of the library are broken. We Microsoft don’t like doing that so we find ourselves with a new compat burden.
 
 ## Design considerations
