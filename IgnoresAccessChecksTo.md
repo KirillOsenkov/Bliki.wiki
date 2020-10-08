@@ -100,6 +100,14 @@ All the workaround above are heavily used already despite the associated disadva
  * A message or a warning about every internal API usage without IVT
  * I also think some of the "knobs" actually turn into rather nice "promos" from teams. The ability to audit is little different than declaring the API surface area u depend on. Imagine if http://ASP.NET sent out a "internal experiment API" decl file on release?
 
+=====
+
+This attribute does not enable much extra that you cannot do with private reflection already. Private reflection is an ugly compatibility burden, but it is not a complete disaster because of it has a barrier to use and it is documented as dangerous. This attribute should try to be on par with private reflection: There should be barrier to use it and it should be documented as dangerous.
+ 
+Right now, the barrier to use is “add reference to 3rd party NuGet package”, the attribute is not in the public surface (you have to define it locally) and there is no official documentation. BTW: The lack of official documentation is actually related to the fact that it is not in public surface. We have the documentation system attached to the public surface, and so there is a straightforward way to create documentation for this. We would need to be creative and thus it did not get done.
+ 
+This proposal is basically about lowering barrier to use, but not make it too close to zero. Allowing this only under a special switch (similar to /unsafe) sounds good to me. Maybe the switch should not have UI, so that you actually need to edit .csproj file to get to this.
+
 ## Links:
 
 https://github.com/dotnet/roslyn/blob/master/src/Workspaces/Core/Portable/Microsoft.CodeAnalysis.Workspaces.csproj#L229-L312
