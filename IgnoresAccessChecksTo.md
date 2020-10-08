@@ -90,3 +90,7 @@ All the workaround above are heavily used already despite the associated disadva
  * A tool that generates a report of all internal APIs used
  * A message or a warning about every internal API usage without IVT
  * I also think some of the "knobs" actually turn into rather nice "promos" from teams. The ability to audit is little different than declaring the API surface area u depend on. Imagine if http://ASP.NET sent out a "internal experiment API" decl file on release?
+
+## Links:
+
+https://github.com/dotnet/roslyn/blob/master/src/Workspaces/Core/Portable/Microsoft.CodeAnalysis.Workspaces.csproj#L229-L312
