@@ -46,6 +46,7 @@ Most anecdotal evidence is around the internal APIs of Roslyn itself.
 
 ## Arguments against IACT:
  * With IACT available, library authors are not incentivized to design and expose adequate public API.
+
  * Implication that contacting the API owner has a positive effect. The evidence seems to be to the contrary. For example: Roslyn. We get loads of requests to make APIs public and we act on very, very few of them. Pretty much only when we have no other choice. This is equally true for internal and external customers. The only difference is that if internal customers escalate enough we eventually add them to the sacred IVT list.
 
  * It should be difficult to consume internal APIs. Consumers should be incentivized to work with library authors to only consume public APIs.
@@ -64,6 +65,8 @@ Most anecdotal evidence is around the internal APIs of Roslyn itself.
    2. How can I understand my current debt? 
    3. How can I assign engineer X to make yes / no decisions here?
    4. How can I understand the debt / risk of libraries I depend on?
+
+ * I also worry about team projects; it’s one thing if the sole developer on a project opts in and says “I know what I’m doing”, but what if one developer opts-in, and then every other developer inherits that.
 
  * Would also need this for F#, VB
 
