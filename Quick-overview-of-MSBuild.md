@@ -13,6 +13,7 @@
 
 # Command-line builds
 
+## Evaluation
 Command-line builds primarily do two things: evaluation and execution. Evaluation reads, parses and caches XML files, inlines all imported project and targets files, and then interprets the preprocessed XML with all the imports inlined. Parsing XML is not a significant part performance-wise, and each XML file is parsed only once and then reused. The actual evaluation of all expressions and conditions, as well as populating properties and items takes up most of the time. The output of an evaluation is a set of properties and items (with metadata) and item definitions to use during the build. Evaluation has several passes: 
 
 0. initial properties
@@ -23,6 +24,8 @@ Command-line builds primarily do two things: evaluation and execution. Evaluatio
 5. targets
 
 https://github.com/dotnet/msbuild/blob/main/documentation/evaluation-profiling.md
+
+## Execution
 
 The second phase of the build after evaluation is the execution of the target graph. The target graph is computed dynamically by topologically sorting `BeforeTargets`, `DependsOnTargets` and `AfterTargets`. As soon as the next target is determined, it is executed. When a target runs, tasks within the target are instantiated and executed. Tasks may include the MSBuild task, intrinsic tasks (add item/remove item/update item/set property, expressed in XML as `ItemGroup` and `PropertyGroup` inside targets) as well as user tasks such as `Csc`, `ResolveAssemblyReference`, etc.
 
