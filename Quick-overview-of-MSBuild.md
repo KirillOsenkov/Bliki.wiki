@@ -1,12 +1,12 @@
 # MSBuild usage
 
- 1. command-line builds (optionally with `/r` to restore NuGet packages)
- 2. in-IDE builds (Visual Studio):
+1. command-line builds (optionally with `/r` to restore NuGet packages)
+2. in-IDE builds (Visual Studio):
    - restore
    - evaluation
    - design-time builds
    - "real" builds
- 3. programmatic usage via API
+3. programmatic usage via API
    - MSBuildWorkspace
    - Buildalyzer
    - extracting compiler invocations from a binlog
