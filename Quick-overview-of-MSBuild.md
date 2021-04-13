@@ -4,7 +4,7 @@
 2. in-IDE builds (Visual Studio):
    - restore
    - evaluation
-   - design-time builds
+   - [design-time builds](https://github.com/dotnet/project-system/blob/main/docs/design-time-builds.md)
    - "real" builds
 3. programmatic usage via API
    - [MSBuildWorkspace](https://gist.github.com/DustinCampbell/32cd69d04ea1c08a16ae5c4cd21dd3a3)
