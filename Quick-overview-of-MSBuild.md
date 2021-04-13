@@ -67,7 +67,11 @@ Projects can be reloaded independently of each other. Some projects can be unloa
 
  * [Running A Design-Time Build With MSBuild APIs](https://daveaglick.com/posts/running-a-design-time-build-with-msbuild-apis)
 
+## Fast up-to-date check
 
+Since the project system tracks all inputs and outputs for each project, when a project needs to be rebuilt it looks at the timestamps of all inputs and outputs. If any of the inputs are newer than any of the outputs, MSBuild is invoked. If however all inputs are up-to-date, MSBuild isn't even invoked for a given project and a project is reported as up-to-date.
+
+ * https://github.com/dotnet/project-system/blob/main/docs/up-to-date-check.md
 
 
 
