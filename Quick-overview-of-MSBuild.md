@@ -61,7 +61,7 @@ Almost no data structures are reused across different design-time builds, so tec
 
 The project system is responsible for watching changes on the file system to the .csproj files, all imported targets files, and all source files (in case of wildcards, to update the set of sources when files are added or removed from disk). The project system is also responsible for modifying the .csproj on disk when the user changes options in the Project Properties, or changes files via Solution Explorer.
 
-When a .csproj file or any imported target changes on disk, a new evaluation and design-time build is run, because any single change can lead to drastic changes for the project (butterfly effect), and incremental reevaluation or design-time build is not feasible.
+When a .csproj file or any imported target changes on disk, a new evaluation and design-time build is run only for that project, because any single change can lead to drastic changes for the project (butterfly effect), and incremental reevaluation or design-time build is not feasible. If a targets file changes, all projects that import that targets file are reevaluated and a design-time build is rerun for them.
 
 Projects can be reloaded independently of each other. Some projects can be unloaded. Project references across two loaded projects can become metadata references when the source project is unloaded. A project system loads each project individually and they are relatively isolated/componentized, so there is little cross-project information/communication.
 
