@@ -65,7 +65,7 @@ When a .csproj file or any imported target changes on disk, a new evaluation and
 
 Projects can be reloaded independently of each other. Some projects can be unloaded. Project references across two loaded projects can become metadata references when the source project is unloaded. A project system loads each project individually and they are relatively isolated/componentized, so there is little cross-project information/communication.
 
-
+ * [Running A Design-Time Build With MSBuild APIs](https://daveaglick.com/posts/running-a-design-time-build-with-msbuild-apis)
 
 
 
