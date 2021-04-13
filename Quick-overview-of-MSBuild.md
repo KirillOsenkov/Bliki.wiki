@@ -34,6 +34,11 @@ Each project has its own evaluation and set of properties and items. A project s
 
 The Visual Studio Project System is a component in Visual Studio responsible for reading the .sln, listing projects, and loading/unloading each project. There are actually two project systems in VS that can open .csproj: legacy (old, written in C++) and CPS + Managed (modern, written in .NET). VS currently decides which project system to use when loading a project by the project GUID specified in the .sln file. CPS is the new Common Project System written in C# that uses MEF for composition. SDK-style projects open with CPS. Managed project system https://github.com/dotnet/project-system extends CPS (which is agnostic of the project language) to provide C# and VB specific logic.
 
+Logically the managed project system is split into three components (simplified):
+ 1. CPS (Microsoft.VisualStudio.ProjectSystem.Implementation.dll) - core CPS, orchestrates everything
+ 2. Project Services (Microsoft.VisualStudio.ProjectServices.dll) - independent component that hosts MSBuild and satisfies build requests (and does build caching as well). This component essentially hosts the MSBuild BuildManager API and is very similar to MSBuildWorkspace and Buildalyzer
+ 3. Managed project system (Microsoft.VisualStudio.ProjectSystem.Managed.dll) - extensions to CPS to support C#/VB and .csproj/.vbproj specific logic, as well as populating the Roslyn workspace
+
 Visual Studio for Mac uses a different (but also managed) project system, not related to CPS. https://twitter.com/lastexitcode is the maintainer and expert on VSMac project system and NuGet integration.
 
 Visual Studio Code uses OmniSharp (which is similar to MSBuildWorkspace) for the project system.
@@ -47,6 +52,8 @@ Almost no data structures are reused across different design-time builds, so tec
 The project system is responsible for watching changes on the file system to the .csproj files, all imported targets files, and all source files (in case of wildcards, to update the set of sources when files are added or removed from disk).
 
 When a .csproj file or any imported target changes on disk, a new evaluation and design-time build is run, because any single change can lead to drastic changes for the project (butterfly effect), and incremental reevaluation or design-time build is not feasible.
+
+Projects can be reloaded independently of each other. Some projects can be unloaded. Project references across two loaded projects can become metadata references when the source project is unloaded. A project system loads each project individually and they are relatively isolated/componentized, so there is little cross-project information/communication.
 
 
 
