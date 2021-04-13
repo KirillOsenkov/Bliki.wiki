@@ -1,7 +1,8 @@
-MSBuild usage:
+# MSBuild usage
 
  1. command-line builds (optionally with `/r` to restore NuGet packages)
  2. in-IDE builds (Visual Studio):
+   - restore
    - evaluation
    - design-time builds
    - "real" builds
@@ -10,13 +11,46 @@ MSBuild usage:
    - Buildalyzer
    - extracting compiler invocations from a binlog
 
+# Command-line builds
+
+Command-line builds primarily do two things: evaluation and execution. Evaluation reads, parses and caches XML files, inlines all imported project and targets files, and then interprets the preprocessed XML with all the imports inlined. Parsing XML is not a significant part performance-wise, and each XML file is parsed only once and then reused. The actual evaluation of all expressions and conditions, as well as populating properties and items takes up most of the time. The output of an evaluation is a set of properties and items (with metadata) and item definitions to use during the build. Evaluation has several passes: 
+
+0. initial properties
+1. properties
+2. item definition groups
+3. items
+4. using tasks
+5. targets
+
+https://github.com/dotnet/msbuild/blob/main/documentation/evaluation-profiling.md
+
+The second phase of the build after evaluation is the execution of the target graph. The target graph is computed dynamically by topologically sorting `BeforeTargets`, `DependsOnTargets` and `AfterTargets`. As soon as the next target is determined, it is executed. When a target runs, tasks within the target are instantiated and executed. Tasks may include the MSBuild task, intrinsic tasks (add item/remove item/update item/set property, expressed in XML as `ItemGroup` and `PropertyGroup` inside targets) as well as user tasks such as `Csc`, `ResolveAssemblyReference`, etc.
+
+The new static graph feature can help with correctness and determinism, but it is currently not on by default (see `/graph` and `/isolate` command-line switches). https://twitter.com/CodobanMihai is an expert on static graph.
+
+Each project has its own evaluation and set of properties and items. A project starts execution for a given set of entry targets using a given evaluated project instance. Initial evaluation data (properties and items) can and will be further mutated by intrinsic tasks and user tasks (outputs of tasks can be assigned into properties and items). Each project can be built multiple times (when different entry targets are requested) and these builds may share the same evaluation (if the initial global properties are the same), in which case the changes to properties and items are seen and shared across builds of various targets of the same project. If a set of global properties changes, a new evaluation is made (e.g. two different target frameworks do not share an evaluation, each gets its own).
+
+# Project System
+
 The Visual Studio Project System is a component in Visual Studio responsible for reading the .sln, listing projects, and loading/unloading each project. There are actually two project systems in VS that can open .csproj: legacy (old, written in C++) and CPS + Managed (modern, written in .NET). VS currently decides which project system to use when loading a project by the project GUID specified in the .sln file. CPS is the new Common Project System written in C# that uses MEF for composition. SDK-style projects open with CPS. Managed project system https://github.com/dotnet/project-system extends CPS (which is agnostic of the project language) to provide C# and VB specific logic.
 
 Visual Studio for Mac uses a different (but also managed) project system, not related to CPS. https://twitter.com/lastexitcode is the maintainer and expert on VSMac project system and NuGet integration.
 
 Visual Studio Code uses OmniSharp (which is similar to MSBuildWorkspace) for the project system.
 
-A project system does three things: evaluation, design-time builds and "real" builds.
+A project system does primarily three things: evaluation, design-time builds and "real" builds. The goal of evaluation is same as for command-line: to establish a set of properties and items to use during the build (either design-time or "real"). VS runs build out-of-proc and explicitly disables in-proc node to make sure no build logic runs within the VS process. This is to ensure stability, memory consumption and responsiveness of the IDE. Catastrophic build failures will not crash the IDE.
+
+The goal of a design-time build is to establish the command-line arguments for each `Csc` invocation for each project. When using MSBuild programmatically via an API (MSBuildWorkspace, Buildalyzer, etc), the goal is the same. Once we know what sources, references and compiler switches are passed to Csc for each project (and each target framework), this information is used to populate the Roslyn workspace, which serves as a central repository of knowledge about the loaded solution and powers language services and editor experiences.
+
+Almost no data structures are reused across different design-time builds, so technically you could kill the MSBuild nodes that performed a previous design-time builds, then request a new one and it will spawn new nodes and build. There are caches for design-time builds, so in certain situations a design-time build may be avoided if we can reuse the information from the cache.
+
+The project system is responsible for watching changes on the file system to the .csproj files, all imported targets files, and all source files (in case of wildcards, to update the set of sources when files are added or removed from disk).
+
+When a .csproj file or any imported target changes on disk, a new evaluation and design-time build is run, because any single change can lead to drastic changes for the project (butterfly effect), and incremental reevaluation or design-time build is not feasible.
+
+
+
+
 
 
 
