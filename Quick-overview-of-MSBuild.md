@@ -14,7 +14,11 @@
 # Command-line builds
 
 ## Evaluation
-Command-line builds primarily do two things: evaluation and execution. Evaluation reads, parses and caches XML files, inlines all imported project and targets files, and then interprets the preprocessed XML with all the imports inlined. Parsing XML is not a significant part performance-wise, and each XML file is parsed only once and then reused. The actual evaluation of all expressions and conditions, as well as populating properties and items takes up most of the time. The output of an evaluation is a set of properties and items (with metadata) and item definitions to use during the build. Evaluation has several passes: 
+Command-line builds primarily do two things: evaluation and execution. Evaluation reads, parses and caches XML files, inlines all imported project and targets files, and then interprets the preprocessed XML with all the imports inlined. Parsing XML is not a significant part performance-wise, and each XML file is parsed only once and then reused. MSBuild concatenates the import tree into a single large logical "XML file", which is called preprocessing. You can view the preprocessed XML for a project by running `msbuild /pp my.csproj` or in the [binlog viewer](https://msbuildlog.com) by clicking Preprocess in the context menu of a project.
+
+The actual evaluation of all expressions and conditions, as well as populating properties and items takes up most of the time. The output of an evaluation is a set of properties and items (with metadata) and item definitions to use during the build.
+
+The evaluator makes several passes:
 
 0. initial properties
 1. properties
@@ -23,7 +27,8 @@ Command-line builds primarily do two things: evaluation and execution. Evaluatio
 4. using tasks
 5. targets
 
-https://github.com/dotnet/msbuild/blob/main/documentation/evaluation-profiling.md
+ * https://source.dot.net/#Microsoft.Build/Evaluation/Evaluator.cs,52
+ * https://github.com/dotnet/msbuild/blob/main/documentation/evaluation-profiling.md
 
 ## Execution
 
@@ -35,24 +40,26 @@ Each project has its own evaluation and set of properties and items. A project s
 
 # Project System
 
-The Visual Studio Project System is a component in Visual Studio responsible for reading the .sln, listing projects, and loading/unloading each project. There are actually two project systems in VS that can open .csproj: legacy (old, written in C++) and CPS + Managed (modern, written in .NET). VS currently decides which project system to use when loading a project by the project GUID specified in the .sln file. CPS is the new Common Project System written in C# that uses MEF for composition. SDK-style projects open with CPS. Managed project system https://github.com/dotnet/project-system extends CPS (which is agnostic of the project language) to provide C# and VB specific logic.
+The Visual Studio Project System is a component in Visual Studio responsible for reading the .sln, listing projects, and loading/unloading each project. Each .csproj can be loaded by one of two project systems in VS: legacy (old, written in C++) and CPS + Managed (modern, written in .NET). VS currently decides which project system to use when loading a project by the project GUID specified in the .sln file or other hints. CPS is the new Common Project System written in C# that uses MEF for composition and exposes immutable trees as data structures modeling the project contents and build results (not related to Roslyn trees). SDK-style projects open with CPS. Managed project system https://github.com/dotnet/project-system extends CPS (which is agnostic of the project language) to provide C# and VB specific logic. 
 
 Logically the managed project system is split into three components (simplified):
- 1. CPS (Microsoft.VisualStudio.ProjectSystem.Implementation.dll) - core CPS, orchestrates everything
- 2. Project Services (Microsoft.VisualStudio.ProjectServices.dll) - independent component that hosts MSBuild and satisfies build requests (and does build caching as well). This component essentially hosts the MSBuild BuildManager API and is very similar to MSBuildWorkspace and Buildalyzer
- 3. Managed project system (Microsoft.VisualStudio.ProjectSystem.Managed.dll) - extensions to CPS to support C#/VB and .csproj/.vbproj specific logic, as well as populating the Roslyn workspace
+ 1. CPS (Microsoft.VisualStudio.ProjectSystem.Implementation.dll) - core CPS, orchestrates everything, uses MEF with scoped composition, TPL DataFlow, immutable collections, everything is async. CPS is not open source but you can find docs here: https://github.com/microsoft/VSProjectSystem
+ 2. Project Services (Microsoft.VisualStudio.ProjectServices.dll) - independent component that hosts MSBuild and satisfies build requests (and does build caching as well). This component essentially hosts the MSBuild BuildManager API and is very similar to MSBuildWorkspace and Buildalyzer. This is the part mostly connected to MSBuild. It is not open source.
+ 3. Managed project system (Microsoft.VisualStudio.ProjectSystem.Managed.dll) - extensions to CPS to support C#/VB and .csproj/.vbproj specific logic, as well as populating the Roslyn workspace. This part is open-source at: https://github.com/dotnet/project-system
 
-Visual Studio for Mac uses a different (but also managed) project system, not related to CPS. https://twitter.com/lastexitcode is the maintainer and expert on VSMac project system and NuGet integration.
+Visual Studio for Mac uses a different (but also managed) project system, not related to CPS. https://twitter.com/lastexitcode is the maintainer and expert on VSMac project system and NuGet integration. It is simplified compared to CPS but not as refined and may not be as tuned. It is not open source or rehostable outside of VSMac.
 
 Visual Studio Code uses OmniSharp (which is similar to MSBuildWorkspace) for the project system.
+
+## Function of a project system
 
 A project system does primarily three things: evaluation, design-time builds and "real" builds. The goal of evaluation is same as for command-line: to establish a set of properties and items to use during the build (either design-time or "real"). VS runs build out-of-proc and explicitly disables in-proc node to make sure no build logic runs within the VS process. This is to ensure stability, memory consumption and responsiveness of the IDE. Catastrophic build failures will not crash the IDE.
 
 The goal of a design-time build is to establish the command-line arguments for each `Csc` invocation for each project. When using MSBuild programmatically via an API (MSBuildWorkspace, Buildalyzer, etc), the goal is the same. Once we know what sources, references and compiler switches are passed to Csc for each project (and each target framework), this information is used to populate the Roslyn workspace, which serves as a central repository of knowledge about the loaded solution and powers language services and editor experiences.
 
-Almost no data structures are reused across different design-time builds, so technically you could kill the MSBuild nodes that performed a previous design-time builds, then request a new one and it will spawn new nodes and build. There are caches for design-time builds, so in certain situations a design-time build may be avoided if we can reuse the information from the cache.
+Almost no data structures are reused across different design-time builds, so technically you could kill the MSBuild nodes that performed a previous design-time build, then request a new one and it will spawn new nodes and build. There are caches for design-time builds, so in certain situations a design-time build may be avoided if we can reuse the information from the cache.
 
-The project system is responsible for watching changes on the file system to the .csproj files, all imported targets files, and all source files (in case of wildcards, to update the set of sources when files are added or removed from disk).
+The project system is responsible for watching changes on the file system to the .csproj files, all imported targets files, and all source files (in case of wildcards, to update the set of sources when files are added or removed from disk). The project system is also responsible for modifying the .csproj on disk when the user changes options in the Project Properties, or changes files via Solution Explorer.
 
 When a .csproj file or any imported target changes on disk, a new evaluation and design-time build is run, because any single change can lead to drastic changes for the project (butterfly effect), and incremental reevaluation or design-time build is not feasible.
 
