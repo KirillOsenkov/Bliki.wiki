@@ -73,6 +73,9 @@ Since the project system tracks all inputs and outputs for each project, when a 
 
  * https://github.com/dotnet/project-system/blob/main/docs/up-to-date-check.md
 
+# Miscellaneous links and references
 
+ * https://github.com/dotnet/msbuild/blob/main/documentation/wiki/MSBuild-Resources.md
+ * https://github.com/dotnet/msbuild/blob/main/documentation/wiki/ResolveAssemblyReference.md
 
 
