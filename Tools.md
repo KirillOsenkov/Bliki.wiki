@@ -47,9 +47,12 @@ http://msbuildlog.com
 ## Investigating assembly versions, assembly loading and runtime resolution
 
 ### ListBinaryInfo (lbi.exe)
-```
+
+https://github.com/KirillOsenkov/CodeCleanupTools/blob/main/README.md#lbi-listbinaryinfo
+
 Like dir /s, but for assemblies. Groups assemblies by version, displays assembly names.
 
+```
 Usage: ListBinaryInfo.exe [<pattern>] [/nr]
         /nr: non-recursive (current directory only). Recursive by default.
 
