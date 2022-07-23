@@ -38,6 +38,16 @@ The new static graph feature can help with correctness and determinism, but it i
 
 Each project has its own evaluation and set of properties and items. A project starts execution for a given set of entry targets using a given evaluated project instance. Initial evaluation data (properties and items) can and will be further mutated by intrinsic tasks and user tasks (outputs of tasks can be assigned into properties and items). Each project can be built multiple times (when different entry targets are requested) and these builds may share the same evaluation (if the initial global properties are the same), in which case the changes to properties and items are seen and shared across builds of various targets of the same project. If a set of global properties changes, a new evaluation is made (e.g. two different target frameworks do not share an evaluation, each gets its own).
 
+# Target build ordering
+
+ * One might think that BeforeTargets and AfterTargets enable topological sorting, but they do not. One of them takes precedence and one might be plain ignored (like you saw). Hence using both of these usually looks like a bug or at least misleading.
+ * If you imagine existing targets as pegs with bundles of other targets hanging off of them, BeforeTargets will just hang your target to the left of the target you specify, in an unpredictable and random order. AfterTargets will hang it to the right, but where it will go inside that bunch of other targets hanging off your target is not determined.
+ * When MSBuild runs a target, it looks for all targets that have specified to be BeforeTargets or AfterTargets for this target and runs first the Before ones, then your target, then the After ones
+ * DependsOnTargets will force the other targets you specify to run before yours. This might perturb the normal target ordering if your target wasn’t around.
+ * Specifying DependsOnTargets on your target doesn’t guarantee that your target will run. It will run only when someone else calls it.
+ * Some common MSBuild targets specify the *DependsOn property that allows you to plug yourself into that list. It is similar to BeforeTargets conceptually, but DependsOn is less prescriptive than BeforeTargets (it just ensures that the target will run before any other target that depends on it, whereas BeforeTargets binds closer to a single target that you have specified)
+
+
 # Project System
 
 The Visual Studio Project System is a component in Visual Studio responsible for reading the .sln, listing projects, and loading/unloading each project. Each .csproj can be loaded by one of two project systems in VS: legacy (old, written in C++) and CPS + Managed (modern, written in .NET). VS currently decides which project system to use when loading a project by the project GUID specified in the .sln file or other hints. CPS is the new Common Project System written in C# that uses MEF for composition and exposes immutable trees as data structures modeling the project contents and build results (not related to Roslyn trees). SDK-style projects open with CPS. Managed project system https://github.com/dotnet/project-system extends CPS (which is agnostic of the project language) to provide C# and VB specific logic. 
