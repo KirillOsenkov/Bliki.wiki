@@ -82,6 +82,7 @@ Projects can be reloaded independently of each other. Some projects can be unloa
 Since the project system tracks all inputs and outputs for each project, when a project needs to be rebuilt it looks at the timestamps of all inputs and outputs. If any of the inputs are newer than any of the outputs, MSBuild is invoked. If however all inputs are up-to-date, MSBuild isn't even invoked for a given project and a project is reported as up-to-date.
 
  * https://github.com/dotnet/project-system/blob/main/docs/up-to-date-check.md
+ * https://github.com/dotnet/project-system/tree/main/src/Microsoft.VisualStudio.ProjectSystem.Managed.VS/ProjectSystem/VS/UpToDate
 
 # Miscellaneous links and references
 
