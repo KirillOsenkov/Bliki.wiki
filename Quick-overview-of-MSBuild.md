@@ -10,6 +10,7 @@
    - [MSBuildWorkspace](https://gist.github.com/DustinCampbell/32cd69d04ea1c08a16ae5c4cd21dd3a3)
    - [Buildalyzer](https://github.com/daveaglick/Buildalyzer)
    - [extracting compiler invocations from a binlog](https://github.com/KirillOsenkov/MSBuildStructuredLog/wiki/Reading-Compiler-invocations)
+   - https://github.com/microsoft/BuildUpToDateChecker
 
 # Command-line builds
 
