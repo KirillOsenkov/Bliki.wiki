@@ -84,6 +84,7 @@ Since the project system tracks all inputs and outputs for each project, when a 
 
  * https://github.com/dotnet/project-system/blob/main/docs/up-to-date-check.md
  * https://github.com/dotnet/project-system/tree/main/src/Microsoft.VisualStudio.ProjectSystem.Managed.VS/ProjectSystem/VS/UpToDate
+ * https://github.com/microsoft/BuildUpToDateChecker
 
 # Miscellaneous links and references
 
