@@ -1,3 +1,5 @@
+(from an internal explanation by Cyrus Najmabadi)
+
 Compiler has:
  
  * SyntaxNodes.  A reference type. Composed of other SyntaxNodes, and...
