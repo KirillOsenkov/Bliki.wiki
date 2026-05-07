@@ -42,6 +42,8 @@ Open Source @ Microsoft — Talk Notes
    The OSPO is your internal home base for everything OSS at Microsoft: policy, contribution approval, releasing projects, and tooling. Learn it early — it unblocks everything else.
    https://opensource.microsoft.com/  |  https://github.com/microsoft/opensource.microsoft.com
 
+8.5. GitHub is a social network. Follow interesting or prominent developers, read your feed, see what people star or fork. Learn about new repos and what's out there. Star repos to bookmark them but also to boost them to others. Use insights to see contributors and history. Search issues before filing.
+
 9. Link Your GitHub Account to Your microsoft.com Identity
 
    Connecting your personal GitHub account to your Microsoft identity (via repos.opensource.microsoft.com) is the prerequisite for contributing to Microsoft orgs, joining teams, and being recognized as an MS contributor.
